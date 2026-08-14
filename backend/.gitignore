@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+models/*.pth
+models/*.pkl
+models/*.bin
+models/*.safetensors
+models/xlmr_text_views/

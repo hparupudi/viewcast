@@ -1,0 +1,26 @@
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* "Pop" variant — a slight overshoot so the element feels like it settles
+   into place rather than just sliding up. Reserved for one signature
+   moment per page (the closing CTA box) so it doesn't dilute into noise. */
+.reveal-pop {
+  opacity: 0;
+  transform: translateY(22px) scale(0.95);
+  transition: opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-pop.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}

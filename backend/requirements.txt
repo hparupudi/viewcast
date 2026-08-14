@@ -1,0 +1,22 @@
+# Minimum floors rather than exact pins, so this installs on any Python from
+# 3.11 up. torchvision declares its own matching torch version, so leaving both
+# unpinned lets pip pick a compatible pair instead of you guessing.
+
+fastapi>=0.115
+uvicorn[standard]>=0.34
+python-multipart>=0.0.20
+pydantic>=2.10
+pydantic-settings>=2.7
+httpx>=0.28
+
+pillow>=11.0
+pandas>=2.2
+numpy>=2.0
+
+torch>=2.5
+torchvision>=0.20
+transformers>=4.47
+sentencepiece>=0.2.0
+
+catboost>=1.2.7
+joblib>=1.4

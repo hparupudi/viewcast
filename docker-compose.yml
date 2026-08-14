@@ -1,0 +1,19 @@
+# Single warm container. `docker compose up -d` on any VPS gets you a running
+# backend; put Caddy or nginx in front for TLS.
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Your deployed frontend origin(s), comma separated.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    deploy:
+      resources:
+        limits:
+          # ~1.4GB of weights plus inference buffers. Below 3GB the container
+          # is OOM-killed partway through loading XLM-RoBERTa.
+          memory: 4G
