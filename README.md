@@ -9,6 +9,32 @@ viewcast-yt-predictor/
 └── backend/             FastAPI + PyTorch + CatBoost
 ```
 
+## Engineering overview
+
+[Try Viewcast](https://viewcast-weld.vercel.app) · [Inference services](backend/app/services/) · [API routes](backend/app/routers/)
+
+A video with 12,000 views and one with 75,000 views belong to the same class. Viewcast predicts one of nine orders of magnitude, so both fall in the 10,000–99,999 range. Accuracy measures how often the model selects the correct range. A single number in the interface is an estimate, not an exact prediction.
+
+### Building the dataset
+
+The training pipeline collected metadata for over one million videos from roughly 4,000 channels through the YouTube Data API. It grouped thumbnails and labels into 105 training shards so PyTorch could stream batches with WebDataset instead of opening a separate remote file for every image. The training notebooks and raw dataset are separate from this application repository.
+
+### Why three models?
+
+| Stage | Input | Design decision |
+| --- | --- | --- |
+| [EfficientNet-B7](backend/app/services/cnn_model.py) | Thumbnail | Performed best among the CNNs and vision transformers tested while fitting the available Colab A100 training budget. |
+| [XLM-RoBERTa](backend/app/services/text_model.py) | Title, description, and tags | A multilingual encoder lets the same model process text across languages. |
+| [CatBoost](backend/app/services/final_model.py) | Image and text scores plus channel and video metadata | Late fusion lets the final classifier train on saved outputs without backpropagating through both neural networks. |
+
+At inference time, the [feature builder](backend/app/services/ensemble.py) assembles the same ordered columns used for training. Keeping each branch’s probabilities makes it possible to inspect cases where the thumbnail and text suggest different audiences.
+
+### Evaluation and limits
+
+The saved CatBoost run reported **72.6% accuracy**, **0.651 macro F1**, and **0.965 macro one-vs-rest ROC-AUC**. Macro F1 gives each view range equal weight, including rarely observed ranges.
+
+These are internal results. The final classifier used a separate split, so some evaluation videos may have appeared in the training data for the image or text model. A stricter benchmark would reserve the same unseen videos across all stages and train CatBoost on out-of-fold predictions. Holding out entire channels would test generalization to new creators.
+
 ## Running it
 
 Two terminals.
